@@ -1,0 +1,40 @@
+### Register User
+
+POST http://localhost:8080/api/auth/register HTTP/1.1
+Content-Type: application/json
+
+{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com",
+    "password": "password",
+    "confirmPassword": "password"
+}
+
+
+
+
+
+
+
+### Login User
+
+POST http://localhost:8080/api/auth/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "email": "john.doe@example.com",
+    "password": "password"
+}
+
+### Get Users
+
+
+GET http://localhost:8080/api/auth/users HTTP/1.1
+Cookie: token:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM0NTA4ZTlhZjliMjA4ZWU2NWMyZCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NTQ0ODI4MTYsImV4cCI6MTc1NDQ4NjQxNn0.DyB7BX7_W9W5aK7bxuAV51bkf4b3S5xK3iSjjRqHMOY
+credentials: include
+context-type: application/json
+
+
+
+
