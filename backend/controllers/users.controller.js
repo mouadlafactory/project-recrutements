@@ -34,6 +34,16 @@ export const loginUser = async (req, res) => {
     if (!isPasswordCorrect) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
+
+    if (user.role !== "admin") {
+      return res
+        .status(401)
+        .json({
+          message:
+            "You are not admin to login, contact the admins to add you as admin",
+        });
+    }
+
     const token = jwt.sign(
       { id: user._id, email: user.email },
       process.env.JWT_SECRET,

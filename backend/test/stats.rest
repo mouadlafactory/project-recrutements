@@ -1,0 +1,3 @@
+### Get Statistics (requires admin)
+GET http://localhost:10000/api/stats
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ

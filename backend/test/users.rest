@@ -1,40 +1,26 @@
-### Register User
-
-POST http://localhost:8080/api/auth/register HTTP/1.1
+### Login
+POST http://localhost:10000/api/auth/login
 Content-Type: application/json
 
 {
-    "firstName": "John",
-    "lastName": "Doe",
-    "email": "john.doe@example.com",
-    "password": "password",
-    "confirmPassword": "password"
+    "email": "lahya@gmail.com",
+    "password": "1234567"
 }
 
+### Get all users
+GET http://localhost:10000/api/applicants
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Get all applicants
+GET http://localhost:10000/api/applicants
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
 
 
-
-
-
-
-### Login User
-
-POST http://localhost:8080/api/auth/login HTTP/1.1
+### Update a user
+PUT http://localhost:10000/api/auth/users/68937cea657fe6ccec1c3d2c
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MzM1LCJleHAiOjE3NTQ1Njc5MzV9.Y_j-VttLgq9GyBQmOdBXiXmuyk-xY7S8WvxrF5skzpA
 Content-Type: application/json
 
 {
-    "email": "john.doe@example.com",
-    "password": "password"
+    "role": "admin"
 }
-
-### Get Users
-
-
-GET http://localhost:8080/api/auth/users HTTP/1.1
-Cookie: token:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM0NTA4ZTlhZjliMjA4ZWU2NWMyZCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NTQ0ODI4MTYsImV4cCI6MTc1NDQ4NjQxNn0.DyB7BX7_W9W5aK7bxuAV51bkf4b3S5xK3iSjjRqHMOY
-credentials: include
-context-type: application/json
-
-
-
-

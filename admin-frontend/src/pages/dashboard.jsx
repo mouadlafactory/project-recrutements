@@ -13,34 +13,58 @@ import {
   Cell,
   ResponsiveContainer,
 } from "recharts";
+import api from "../config/api.js";
+import { useEffect } from "react";
+import { useState } from "react";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
-const mockStats = {
-  totalStudents: 156,
-  dailySignups: [
-    { date: "2024-03-01", count: 5 },
-    { date: "2024-03-02", count: 8 },
-    { date: "2024-03-03", count: 12 },
-    { date: "2024-03-04", count: 7 },
-    { date: "2024-03-05", count: 15 },
-    { date: "2024-03-06", count: 10 },
-    { date: "2024-03-07", count: 9 },
-  ],
-  educationLevels: [
-    { name: "BAC", value: 25 },
-    { name: "BAC+2", value: 45 },
-    { name: "BAC+3", value: 60 },
-    { name: "BAC+5", value: 51 },
-  ],
-  studyDomains: [
-    { name: "Informatique", value: 60 },
-    { name: "Biologie", value: 30 },
-    { name: "Commerce", value: 40 },
-    { name: "Droit", value: 26 },
-  ],
-};
 
 export default function Dashboard() {
+  const [stats, setStats] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    try {
+      setIsLoading(true);
+      const fetchStats = async () => {
+        const response = await api.get("/api/stats");
+        const { data } = response;
+        setStats(data);
+      };
+      fetchStats();
+      setIsLoading(false);
+      setError(null);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      setIsLoading(false);
+      setError(error.message);
+    }
+  }, []);
+
+  const mockStats = stats;
+  console.log(mockStats);
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <span className="text-2xl font-bold animate-spin w-10 h-10 border-t-2 border-b-2 border-gray-900 rounded-full"></span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-red-500 text-center text-2xl font-bold min-h-screen flex items-center justify-center">
+        We have a problem: {error}
+      </div>
+    );
+  }
+  if (!stats) {
+    return (
+      <div className="text-center text-2xl font-bold min-h-screen flex items-center justify-center">
+        No stats found
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen ">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -121,14 +145,14 @@ export default function Dashboard() {
             </svg>
           }
           value={
-            mockStats.educationLevels.find((object) => object.name === "BAC+5")
+            mockStats.educationLevels.find((object) => object.name === "Bac5")
               ?.value
           }
           description="33% du total"
         />
         <DashboardCard
           color="text-violet-600"
-          title="Informatique"
+          title="Développement Web"
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -149,7 +173,7 @@ export default function Dashboard() {
           }
           value={
             mockStats.studyDomains.find(
-              (object) => object.name === "Informatique"
+              (object) => object.name === "Développement Web"
             )?.value
           }
           description="Étudiants en informatique"

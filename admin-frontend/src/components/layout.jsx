@@ -1,16 +1,30 @@
 import React, { useState } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
+import { useBawabaLstore } from "../hooks/context-api.jsx";
+import api from "../config/api.js";
 
 function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { currentUser, isLoading } = useBawabaLstore();
 
-  const handleLogout = () => {
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await api.post("/api/auth/logout");
+      navigate("/login");
+    } catch (error) {
+      console.error("Error logging out:", error);
+    }
   };
 
   const isActive = (path) => location.pathname === path;
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  console.log("user: ", currentUser);
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -26,7 +40,7 @@ function Layout() {
               isCollapsed ? "hidden" : "text-xl"
             }`}
           >
-            Admin Portal
+            JobSeekerHub
           </h1>
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
@@ -139,8 +153,10 @@ function Layout() {
                 A
               </div>
               <div className={`ml-3 ${isCollapsed ? "hidden" : "block"}`}>
-                <p className="text-sm font-medium text-gray-900">Admin</p>
-                <p className="text-xs text-gray-500">admin@example.com</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {currentUser.firstName} {currentUser.lastName}
+                </p>
+                <p className="text-xs text-gray-500">{currentUser.email}</p>
               </div>
             </div>
             <button

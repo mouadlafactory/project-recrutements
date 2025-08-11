@@ -1,77 +1,74 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import IsAdmin from "../components/is-admin.jsx";
-const mockStudents = [
-  {
-    id: 1,
-    firstName: "Jean",
-    lastName: "Dupont",
-    email: "jean.dupont@email.com",
-    educationLevel: "BAC+3",
-    studyDomain: "Informatique",
-    registrationDate: "2025-08-05",
-  },
-  {
-    id: 2,
-    firstName: "Marie",
-    lastName: "Laurent",
-    email: "marie.laurent@email.com",
-    educationLevel: "BAC+5",
-    studyDomain: "Biologie",
-    registrationDate: "2025-08-05",
-  },
-  {
-    id: 3,
-    firstName: "Thomas",
-    lastName: "Martin",
-    email: "thomas.martin@email.com",
-    educationLevel: "BAC+2",
-    studyDomain: "Commerce",
-    registrationDate: "2025-08-06",
-  },
-  {
-    id: 4,
-    firstName: "Sophie",
-    lastName: "Bernard",
-    email: "sophie.bernard@email.com",
-    educationLevel: "BAC+5",
-    studyDomain: "Droit",
-    registrationDate: "2025-08-07",
-  },
-  {
-    id: 5,
-    firstName: "Lucas",
-    lastName: "Petit",
-    email: "lucas.petit@email.com",
-    educationLevel: "BAC+3",
-    studyDomain: "Informatique",
-    registrationDate: "2025-08-08",
-  },
-];
+import api from "../config/api.js";
 export default function Students() {
-  const [students, setStudents] = useState(mockStudents);
-  const [filtredItems, setFiltredItems] = useState({
-    educationLevel: "",
-    studyDomain: "",
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false
+  });
+
+  const [filters, setFilters] = useState({
+    niveau: "",
+    domaine: "",
     startDate: "",
     endDate: "",
   });
 
-  const filteredStudents = students.filter((student) => {
-    const matchesEducation =
-      !filtredItems.educationLevel ||
-      student.educationLevel === filtredItems.educationLevel;
-    const matchesDomain =
-      !filtredItems.studyDomain ||
-      student.studyDomain === filtredItems.studyDomain;
-    const matchesStartDate =
-      !filtredItems.startDate ||
-      student.registrationDate >= filtredItems.startDate;
-    const matchesEndDate =
-      !filtredItems.endDate || student.registrationDate <= filtredItems.endDate;
-    return (
-      matchesEducation && matchesDomain && matchesStartDate && matchesEndDate
-    );
-  });
+  // Fetch students with filters and pagination
+  const fetchStudents = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: pagination.page,
+        limit: pagination.limit
+      });
+
+      if (filters.niveau) params.append('niveau', filters.niveau);
+      if (filters.domaine) params.append('domaine', filters.domaine);
+      // Add date filtering if needed in the future
+
+      const response = await api.get(`/api/applicants?${params.toString()}`);
+      
+      if (response.status === 200) {
+        // Map backend data structure to frontend structure
+        const mappedStudents = response.data.applicants.map(applicant => ({
+          id: applicant._id,
+          firstName: applicant.nom.split(' ')[0],
+          lastName: applicant.nom.split(' ')[1] || '',
+          email: applicant.email,
+          educationLevel: applicant.niveau,
+          studyDomain: applicant.domaine,
+          registrationDate: new Date(applicant.createdAt).toISOString().split('T')[0],
+          status: applicant.status
+        }));
+
+        setStudents(mappedStudents);
+        setPagination(prev => ({
+          ...prev,
+          ...response.data.pagination
+        }));
+      }
+    } catch (err) {
+      setError(err.message || 'Une erreur est survenue lors du chargement des données');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch students when component mounts or filters/pagination change
+  useEffect(() => {
+    fetchStudents();
+  }, [pagination.page, pagination.limit, filters]);
 
   const handleExportCSV = () => {
     const headers = [
@@ -81,7 +78,7 @@ export default function Students() {
       "Study Domain",
       "Registration Date",
     ];
-    const rows = filteredStudents.map((student) => [
+    const rows = students.map((student) => [
       `${student.firstName} ${student.lastName}`,
       student.email,
       student.educationLevel,
@@ -169,41 +166,59 @@ export default function Students() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-1">
           <select
             className="w-full bg-white border border-gray-200 rounded-md p-1"
+            value={filters.niveau}
             onChange={(e) => {
-              setFiltredItems({
-                ...filtredItems,
-                educationLevel: e.target.value,
-              });
+              setFilters(prev => ({
+                ...prev,
+                niveau: e.target.value
+              }));
+              setPagination(prev => ({ ...prev, page: 1 })); // Reset to first page on filter change
             }}
-            name="educationLevel"
+            name="niveau"
           >
             <option value="">Niveau d'études</option>
-            <option value="BAC+1">BAC+1</option>
-            <option value="BAC+2">BAC+2</option>
-            <option value="BAC+3">BAC+3</option>
-            <option value="BAC+4">BAC+4</option>
-            <option value="BAC+5">BAC+5</option>
+            <option value="Bac">Bac</option>
+            <option value="Bac1">Bac1</option>
+            <option value="Bac2">Bac2</option>
+            <option value="Bac3">Bac3</option>
+            <option value="Bac4">Bac4</option>
+            <option value="Bac5">Bac+5</option>
+            <option value="Doctorat">Doctorat</option>
           </select>
           <select
             className="w-full bg-white border border-gray-200 rounded-md p-1"
+            value={filters.domaine}
             onChange={(e) => {
-              setFiltredItems({ ...filtredItems, studyDomain: e.target.value });
+              setFilters(prev => ({
+                ...prev,
+                domaine: e.target.value
+              }));
+              setPagination(prev => ({ ...prev, page: 1 })); // Reset to first page on filter change
             }}
-            name="studyDomain"
+            name="domaine"
           >
             <option value="">Domaine d'études</option>
-            <option value="Informatique">Informatique</option>
-            <option value="Biologie">Biologie</option>
-            <option value="Commerce">Commerce</option>
-            <option value="Droit">Droit</option>
+            <option value="Développement Web">Développement Web</option>
+            <option value="Intelligence Artificielle">Intelligence Artificielle</option>
+            <option value="Cybersécurité">Cybersécurité</option>
+            <option value="DevOps">DevOps</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Design UI/UX">Design UI/UX</option>
+            <option value="Développement Mobile">Développement Mobile</option>
+            <option value="Cloud Computing">Cloud Computing</option>
           </select>
 
           <input
             type="date"
             className="w-full bg-white border border-gray-200 rounded-md p-2"
             placeholder="Start date"
+            value={filters.startDate}
             onChange={(e) => {
-              setFiltredItems({ ...filtredItems, startDate: e.target.value });
+              setFilters(prev => ({
+                ...prev,
+                startDate: e.target.value
+              }));
+              setPagination(prev => ({ ...prev, page: 1 }));
             }}
             name="startDate"
           />
@@ -211,21 +226,27 @@ export default function Students() {
             type="date"
             className="w-full bg-white border border-gray-200 rounded-md p-2"
             placeholder="End date"
+            value={filters.endDate}
             onChange={(e) => {
-              setFiltredItems({ ...filtredItems, endDate: e.target.value });
+              setFilters(prev => ({
+                ...prev,
+                endDate: e.target.value
+              }));
+              setPagination(prev => ({ ...prev, page: 1 }));
             }}
             name="endDate"
           />
           <button
             className="bg-white text-black px-4 py-2 rounded-md w-full border border-gray-200 font-semibold flex items-center justify-center gap-2"
-            onClick={() =>
-              setFiltredItems({
-                educationLevel: "",
-                studyDomain: "",
+            onClick={() => {
+              setFilters({
+                niveau: "",
+                domaine: "",
                 startDate: "",
                 endDate: "",
-              })
-            }
+              });
+              setPagination(prev => ({ ...prev, page: 1 }));
+            }}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -294,7 +315,7 @@ export default function Students() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {filteredStudents.map((student) => (
+              {students.map((student) => (
                 <tr
                   key={student.id}
                   className="hover:bg-gray-50 transition-colors"
@@ -351,6 +372,119 @@ export default function Students() {
             </tbody>
           </table>
         </div>
+        
+        {/* Loading and Error States */}
+        {loading && (
+          <div className="flex justify-center items-center p-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          </div>
+        )}
+        
+        {error && (
+          <div className="text-red-500 text-center p-4">
+            {error}
+          </div>
+        )}
+
+        {/* Pagination Controls */}
+        {!loading && !error && students.length > 0 && (
+          <div className="px-6 py-4 flex items-center justify-between border-t border-gray-200">
+            <div className="flex-1 flex justify-between sm:hidden">
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+                disabled={!pagination.hasPrevPage}
+                className={`relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md ${
+                  pagination.hasPrevPage 
+                    ? 'bg-white text-gray-700 hover:bg-gray-50' 
+                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                }`}
+              >
+                Précédent
+              </button>
+              <button
+                onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+                disabled={!pagination.hasNextPage}
+                className={`relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md ${
+                  pagination.hasNextPage 
+                    ? 'bg-white text-gray-700 hover:bg-gray-50' 
+                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                }`}
+              >
+                Suivant
+              </button>
+            </div>
+            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-gray-700">
+                  Affichage de{' '}
+                  <span className="font-medium">{((pagination.page - 1) * pagination.limit) + 1}</span>
+                  {' '}à{' '}
+                  <span className="font-medium">
+                    {Math.min(pagination.page * pagination.limit, pagination.total)}
+                  </span>
+                  {' '}sur{' '}
+                  <span className="font-medium">{pagination.total}</span>
+                  {' '}résultats
+                </p>
+              </div>
+              <div>
+                <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                  <button
+                    onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+                    disabled={!pagination.hasPrevPage}
+                    className={`relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 text-sm font-medium ${
+                      pagination.hasPrevPage 
+                        ? 'bg-white text-gray-500 hover:bg-gray-50' 
+                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <span className="sr-only">Précédent</span>
+                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                  
+                  {/* Page numbers */}
+                  {[...Array(pagination.totalPages)].map((_, idx) => (
+                    <button
+                      key={idx + 1}
+                      onClick={() => setPagination(prev => ({ ...prev, page: idx + 1 }))}
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                        pagination.page === idx + 1
+                          ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600'
+                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
+                  
+                  <button
+                    onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+                    disabled={!pagination.hasNextPage}
+                    className={`relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 text-sm font-medium ${
+                      pagination.hasNextPage 
+                        ? 'bg-white text-gray-500 hover:bg-gray-50' 
+                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <span className="sr-only">Suivant</span>
+                    <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* No Results Message */}
+        {!loading && !error && students.length === 0 && (
+          <div className="text-center p-4 text-gray-500">
+            Aucun candidat trouvé
+          </div>
+        )}
       </div>
     </div>
   );

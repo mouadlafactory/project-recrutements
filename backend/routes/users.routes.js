@@ -12,9 +12,9 @@ router.post("/register", registerUser);
 // login user
 router.post("/login", loginUser);
 
-router.get("/logout", logoutUser);
+router.post("/logout", logoutUser);
 
-router.get("/me", verifyToken, getMe);
+router.get("/me", verifyToken, isAdmin, getMe);
 
 router.get("/users", verifyToken,isAdmin, getUsers);
 

@@ -1,0 +1,27 @@
+### Get all applicants
+GET http://localhost:10000/api/applicants
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Filter by niveau (Bac+1)
+GET http://localhost:10000/api/applicants?niveau=Bac%2B1
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Filter by domaine
+GET http://localhost:10000/api/applicants?domaine=Design UI/UX
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Filter by status
+GET http://localhost:10000/api/applicants?status=Accepté
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Multiple filters with pagination
+GET http://localhost:10000/api/applicants?domaine=Développement Web&page=1&limit=5
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Second page with different limit
+GET http://localhost:10000/api/applicants?page=2&limit=10
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
+
+### Filter by niveau with pagination
+GET http://localhost:10000/api/applicants?niveau=Bac%2B3&page=1&limit=3
+Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4OTM3Y2VhNjU3ZmU2Y2NlYzFjM2QyYyIsImVtYWlsIjoibGFoeWFAZ21haWwuY29tIiwiaWF0IjoxNzU0NTY0MjUxLCJleHAiOjE3NTQ1Njc4NTF9.NH2poLUZ_JtakrxIPSVKou82OoHRM5-_sLuOUmtG6lQ
